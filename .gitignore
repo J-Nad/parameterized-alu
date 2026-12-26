@@ -1,0 +1,15 @@
+# Generated build artifacts
+build/
+*.vvp
+*.vcd
+*.fst
+
+docs/
+*.gtkw
+*.png
+
+# Editor settings
+.vscode/
+
+# Logs
+*.log
