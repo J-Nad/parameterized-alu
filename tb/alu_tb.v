@@ -7,7 +7,7 @@ module alu_tb;
 
 
     reg [WIDTH-1:0] a, b;
-    reg [WIDTH-1:0] op;
+    reg [3:0] op;
     wire [WIDTH-1:0] result;
     wire zero, negative, carry, overflow;
 
@@ -24,244 +24,157 @@ module alu_tb;
         .overflow(overflow)
     );
 
+    task check_case;
+        input [WIDTH-1:0] test_a;
+        input [WIDTH-1:0] test_b;
+        input [3:0] test_op;
+        input [WIDTH-1:0] test_result;
+        input test_zero, test_negative, test_carry, test_overflow;
+
+        begin
+            a = test_a;
+            b = test_b;
+            op = test_op;
+
+            #10;
+
+            if (result !== test_result || zero !== test_zero || negative !== test_negative || carry !== test_carry || overflow !== test_overflow) begin
+                errors = errors + 1;
+                $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
+            end
+        end
+    endtask
+
     initial begin
         $dumpfile("build/alu.vcd");
         $dumpvars(0, alu_tb);
 
         errors = 0;
 
+        check_case(
+            4'b0010, 4'b0011, 4'b0000,
+            4'b0101, 1'b0, 1'b0, 1'b0, 1'b0
+        );
 
         //-----
-        a = 4'b0010;
-        b = 4'b0011;
-        op = 4'b0000;
-
-        #10;
-
-        if (result !== 4'b0101 || zero !== 0 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
-
-        //-----
-        a = 4'b0111;
-        b = 4'b0001;
-        op = 4'b0000;
-        #10;
-
-        if (result !== 4'b1000 || zero !== 0 || negative !== 1 || carry !== 0 || overflow !== 1) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b0111, 4'b0001, 4'b0000,
+            4'b1000, 1'b0, 1'b1, 1'b0, 1'b1
+        );
 
         //-----3
-        a = 4'b1111;
-        b = 4'b0001;
-        op = 4'b0000;
-        #10;
-
-        if (result !== 4'b0000 || zero !== 1 || negative !== 0 || carry !== 1 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1111, 4'b0001, 4'b0000,
+            4'b0000, 1'b1, 1'b0, 1'b1, 1'b0
+        );
 
         //-----4
-        a = 4'b1000;
-        b = 4'b1000;
-        op = 4'b0000;
-        #10;
-
-        if (result !== 4'b0000 || zero !== 1 || negative !== 0 || carry !== 1 || overflow !== 1) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1000, 4'b1000, 4'b0000,
+            4'b0000, 1'b1, 1'b0, 1'b1, 1'b1
+        );
 
         //-----SUB
-        a = 4'b0101;
-        b = 4'b0011;
-        op = 4'b0001;
-        #10;
-
-        if (result !== 4'b0010 || zero !== 0 || negative !== 0 || carry !== 1 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b0101, 4'b0011, 4'b0001,
+            4'b0010, 1'b0, 1'b0, 1'b1, 1'b0
+        );
 
         //-----SUB
-        a = 4'b0011;
-        b = 4'b0101;
-        op = 4'b0001;
-        #10;
-
-        if (result !== 4'b1110 || zero !== 0 || negative !== 1 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b0011, 4'b0101, 4'b0001,
+            4'b1110, 1'b0, 1'b1, 1'b0, 1'b0
+        );
 
         //-----SUB
-        a = 4'b1000;
-        b = 4'b0001;
-        op = 4'b0001;
-        #10;
-
-        if (result !== 4'b0111 || zero !== 0 || negative !== 0 || carry !== 1 || overflow !== 1) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1000, 4'b0001, 4'b0001,
+            4'b0111, 1'b0, 1'b0, 1'b1, 1'b1
+        );
 
         //-----SUB
-        a = 4'b0101;
-        b = 4'b0101;
-        op = 4'b0001;
-        #10;
-
-        if (result !== 4'b0000 || zero !== 1 || negative !== 0 || carry !== 1 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b0101, 4'b0101, 4'b0001,
+            4'b0000, 1'b1, 1'b0, 1'b1, 1'b0
+        );
 
         //-----AND
-        a = 4'b1010;
-        b = 4'b0101;
-        op = 4'b0010;
-        #10;
-
-        if (result !== 4'b0000 || zero !== 1 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1010, 4'b0101, 4'b0010,
+            4'b0000, 1'b1, 1'b0, 1'b0, 1'b0
+        );
 
         //-----OR
-        a = 4'b1010;
-        b = 4'b0101;
-        op = 4'b0011;
-        #10;
-
-        if (result !== 4'b1111 || zero !== 0 || negative !== 1 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1010, 4'b0101, 4'b0011,
+            4'b1111, 1'b0, 1'b1, 1'b0, 1'b0
+        );
 
         //-----XOR
-        a = 4'b1100;
-        b = 4'b1010;
-        op = 4'b0100;
-        #10;
-
-        if (result !== 4'b0110 || zero !== 0 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1100, 4'b1010, 4'b0100,
+            4'b0110, 1'b0, 1'b0, 1'b0, 1'b0
+        );
 
         //-----NOT
-        a = 4'b1100;
-        b = 4'b0000;
-        op = 4'b0101;
-        #10;
-
-        if (result !== 4'b0011 || zero !== 0 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1100, 4'b0000, 4'b0101,
+            4'b0011, 1'b0, 1'b0, 1'b0, 1'b0
+        );
 
         //-----SLL
-        a = 4'b1001;
-        b = 4'b0001;
-        op = 4'b0110;
-        #10;
-
-        if (result !== 4'b0010 || zero !== 0 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1001, 4'b0001, 4'b0110,
+            4'b0010, 1'b0, 1'b0, 1'b0, 1'b0
+        );
 
         //-----SRL
-        a = 4'b1001;
-        b = 4'b0001;
-        op = 4'b0111;
-        #10;
-
-        if (result !== 4'b0100 || zero !== 0 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1001, 4'b0001, 4'b0111,
+            4'b0100, 1'b0, 1'b0, 1'b0, 1'b0
+        );
 
         //-----SRA
-        a = 4'b1001;
-        b = 4'b0001;
-        op = 4'b1000;
-        #10;
-
-        if (result !== 4'b1100 || zero !== 0 || negative !== 1 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1001, 4'b0001, 4'b1000,
+            4'b1100, 1'b0, 1'b1, 1'b0, 1'b0
+        );
 
         //-----SLL
-        a = 4'b1001;
-        b = 4'b0100;
-        op = 4'b0110;
-        #10;
-
-        if (result !== 4'b0000 || zero !== 1 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1001, 4'b0100, 4'b0110,
+            4'b0000, 1'b1, 1'b0, 1'b0, 1'b0
+        );
 
         //-----SRL
-        a = 4'b1001;
-        b = 4'b0100;
-        op = 4'b0111;
-        #10;
-
-        if (result !== 4'b0000 || zero !== 1 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1001, 4'b0100, 4'b0111,
+            4'b0000, 1'b1, 1'b0, 1'b0, 1'b0
+        );
 
         //-----SRA
-        a = 4'b1001;
-        b = 4'b0100;
-        op = 4'b1000;
-        #10;
-
-        if (result !== 4'b1111 || zero !== 0 || negative !== 1 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1001, 4'b0100, 4'b1000,
+            4'b1111, 1'b0, 1'b1, 1'b0, 1'b0
+        );
 
         //-----SLT
-        a = 4'b1111;
-        b = 4'b0001;
-        op = 4'b1001;
-        #10;
-
-        if (result !== 4'b0001 || zero !== 0 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1111, 4'b0001, 4'b1001,
+            4'b0001, 1'b0, 1'b0, 1'b0, 1'b0
+        );
 
         //-----SLTU
-        a = 4'b1111;
-        b = 4'b0001;
-        op = 4'b1010;
-        #10;
-
-        if (result !== 4'b0000 || zero !== 1 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1111, 4'b0001, 4'b1010,
+            4'b0000, 1'b1, 1'b0, 1'b0, 1'b0
+        );
 
         //-----RESERVED
-        a = 4'b1111;
-        b = 4'b1111;
-        op = 4'b1011;
-        #10;
-
-        if (result !== 4'b0000 || zero !== 1 || negative !== 0 || carry !== 0 || overflow !== 0) begin
-            errors = errors + 1;
-            $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
-        end
+        check_case(
+            4'b1111, 4'b1111, 4'b1011,
+            4'b0000, 1'b1, 1'b0, 1'b0, 1'b0
+        );
 
 
 
