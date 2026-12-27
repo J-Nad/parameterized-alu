@@ -7,6 +7,7 @@ module alu_random_tb #(
     localparam[63:0] UNSIGNED_MAX = (64'd1 << WIDTH) - 1;
     localparam signed [63:0] SIGNED_MIN = -(64'sd1 << (WIDTH-1));
     localparam signed [63:0] SIGNED_MAX = (64'sd1 << (WIDTH-1)) - 1;
+    localparam integer INITIAL_SEED = 10;
 
     reg [WIDTH-1:0] a, b;
     reg [3:0] op;
@@ -124,9 +125,9 @@ module alu_random_tb #(
             if (result !== expected_results || zero !== expected_zero || negative !== expected_negative || carry !== expected_carry || overflow !== expected_overflow) begin
                 errors = errors + 1;
                 if (is_random) begin
-                    $display("RANDOM FAIL [SEED = %d]: a=%b b=%b op=%b", seed, a, b, op);
+                    $display("RANDOM TEST #%d FAIL [SEED = %d]: a=%b b=%b op=%b", tests, INITIAL_SEED, a, b, op);
 
-                    $display("Actual:   result=%b Z=%b N=%b C=%b V=%b",
+                    $display("Actual: result=%b Z=%b N=%b C=%b V=%b",
                         result, zero, negative, carry, overflow);
 
                     $display("Expected: result=%b Z=%b N=%b C=%b V=%b",
@@ -134,9 +135,9 @@ module alu_random_tb #(
                         expected_carry, expected_overflow);
                 end
                 else begin
-                    $display("BOUNDARY FAIL: a=%b b=%b op=%b", a, b, op);
+                    $display("BOUNDARY TEST #%d FAIL: a=%b b=%b op=%b", tests, a, b, op);
 
-                    $display("Actual:   result=%b Z=%b N=%b C=%b V=%b",
+                    $display("Actual: result=%b Z=%b N=%b C=%b V=%b",
                         result, zero, negative, carry, overflow);
 
                     $display("Expected: result=%b Z=%b N=%b C=%b V=%b",
@@ -177,7 +178,7 @@ module alu_random_tb #(
 
     initial begin
 
-        seed = 10;
+        seed = INITIAL_SEED;
         errors = 0;
         tests = 0;
 
@@ -189,7 +190,13 @@ module alu_random_tb #(
             repeat (1000) begin
 
                 a = $random(seed);
-                b = $unsigned($random(seed)) % (WIDTH + 2);
+
+                if (op == SLL || op == SRL || op == SRA) begin
+                    b = $unsigned($random(seed)) % (WIDTH + 2);
+                end
+                else begin
+                    b = $random(seed);
+                end
 
                 check_current_case(1'b1);
 

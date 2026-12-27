@@ -40,7 +40,14 @@ module alu_tb;
 
             if (result !== test_result || zero !== test_zero || negative !== test_negative || carry !== test_carry || overflow !== test_overflow) begin
                 errors = errors + 1;
-                $display("a = %b, b = %b, result = %b, zero = %b, negative = %b, carry = %b, overflow = %b", a, b, result, zero, negative, carry, overflow);
+                $display("FAIL: a=%b b=%b op=%b", a, b, op);
+
+                $display("Actual:   result=%b Z=%b N=%b C=%b V=%b",
+                    result, zero, negative, carry, overflow);
+
+                $display("Expected: result=%b Z=%b N=%b C=%b V=%b",
+                    test_result, test_zero, test_negative,
+                    test_carry, test_overflow);
             end
         end
     endtask
@@ -176,6 +183,7 @@ module alu_tb;
             4'b0000, 1'b1, 1'b0, 1'b0, 1'b0
         );
 
+        
         if (errors == 0) begin
             $display("No errors");
         end
