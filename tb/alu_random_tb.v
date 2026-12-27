@@ -125,7 +125,7 @@ module alu_random_tb #(
             if (result !== expected_results || zero !== expected_zero || negative !== expected_negative || carry !== expected_carry || overflow !== expected_overflow) begin
                 errors = errors + 1;
                 if (is_random) begin
-                    $display("RANDOM TEST #%d FAIL [SEED = %d]: a=%b b=%b op=%b", tests, INITIAL_SEED, a, b, op);
+                    $display("RANDOM TEST #%0d FAIL [SEED = %0d]: a=%b b=%b op=%b", tests, INITIAL_SEED, a, b, op);
 
                     $display("Actual: result=%b Z=%b N=%b C=%b V=%b",
                         result, zero, negative, carry, overflow);
@@ -135,7 +135,7 @@ module alu_random_tb #(
                         expected_carry, expected_overflow);
                 end
                 else begin
-                    $display("BOUNDARY TEST #%d FAIL: a=%b b=%b op=%b", tests, a, b, op);
+                    $display("BOUNDARY TEST #%0d FAIL: a=%b b=%b op=%b", tests, a, b, op);
 
                     $display("Actual: result=%b Z=%b N=%b C=%b V=%b",
                         result, zero, negative, carry, overflow);
@@ -182,7 +182,7 @@ module alu_random_tb #(
         errors = 0;
         tests = 0;
 
-        $display("WIDTH: %d\nSeed: %d\n", WIDTH, seed);
+        $display("WIDTH: %0d\nSeed: %0d\n", WIDTH, seed);
 
         for (k = 0; k < 16; k = k + 1) begin
             op = k;
@@ -263,8 +263,13 @@ module alu_random_tb #(
         check_shift_boundaries(SIGNED_MAX, SRA);
         check_shift_boundaries(SIGNED_MIN, SRA);
 
-        $display("Tests completed: %d\nErrors detected: %d\n", tests, errors);
-        $finish;
+        $display("Tests completed: %0d\nErrors detected: %0d\n", tests, errors);
+        if (errors == 0) begin
+            $finish_and_return(0);
+        end
+        else begin
+            $finish_and_return(1);
+        end
 
     end
 endmodule

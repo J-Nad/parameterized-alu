@@ -146,7 +146,12 @@ module alu_exhaustive_tb;
             end
         end
 
-        $display("%d tests completed, %d errors detected", tests, errors);
-        $finish;
+        $display("%0d tests completed, %0d errors detected", tests, errors);
+        if (errors == 0) begin
+            $finish_and_return(0);
+        end
+        else begin
+            $finish_and_return(1);
+        end
     end
 endmodule

@@ -42,7 +42,7 @@ module alu_tb;
                 errors = errors + 1;
                 $display("FAIL: a=%b b=%b op=%b", a, b, op);
 
-                $display("Actual:   result=%b Z=%b N=%b C=%b V=%b",
+                $display("Actual: result=%b Z=%b N=%b C=%b V=%b",
                     result, zero, negative, carry, overflow);
 
                 $display("Expected: result=%b Z=%b N=%b C=%b V=%b",
@@ -184,13 +184,13 @@ module alu_tb;
         );
 
         
+        $display("%0d errors detected", errors);
+
         if (errors == 0) begin
-            $display("No errors");
+            $finish_and_return(0);
         end
         else begin
-            $display("%d errors detected", errors);
+            $finish_and_return(1);
         end
-
-        $finish;
     end
 endmodule
