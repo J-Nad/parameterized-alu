@@ -25,22 +25,29 @@ module alu #(
     assign zero = ~|result;
     assign negative = result[WIDTH - 1];
 
+    wire [WIDTH-1:0] which_b;
+    wire carry_in;
+
+    assign carry_in = (op == SUB);
+    assign which_b = carry_in ? ~b : b;
+
     always @(*) begin
 
         carry = 0;
         overflow = 0;
     
         case (op)
-            ADD: begin
-                {carry, result} = {1'b0, a} + {1'b0, b};
-                if (a[WIDTH-1] == b[WIDTH-1] && result[WIDTH-1] != a[WIDTH-1] ) begin
-                    overflow = 1;
+            ADD, SUB: begin
+                {carry, result} = {1'b0,a} + {1'b0, which_b} + carry_in;
+                if (op == SUB) begin
+                    if (a[WIDTH-1] != b[WIDTH-1] && result[WIDTH-1] != a[WIDTH-1] ) begin
+                        overflow = 1;
+                    end
                 end
-            end
-            SUB: begin
-                {carry, result} = {1'b0, a} + {1'b0, ~b} + 1'd1;
-                if (a[WIDTH-1] != b[WIDTH-1] && result[WIDTH-1] != a[WIDTH-1] ) begin
-                    overflow = 1;
+                else begin
+                    if (a[WIDTH-1] == b[WIDTH-1] && result[WIDTH-1] != a[WIDTH-1] ) begin
+                        overflow = 1;
+                    end
                 end
             end
             AND: begin

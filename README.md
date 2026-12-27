@@ -1,27 +1,32 @@
 # Parameterized ALU
 
-A configurable, combinational arithmetic logic unit (ALU) implemented in
-Verilog-2005, supporting 11 operations and four status flags.
+A parameterized combinational arithmetic logic unit implemented in
+Verilog-2005, featuring shared arithmetic hardware, 11 operations,
+four status flags, and automated functional verification.
 
-Designed with an emphasis on reusable RTL, parameterization, independent
-reference modeling, and automated functional verification.
+## Overview
 
-## Features
+- Configurable operand width, defaulting to 32 bits
+- Signed and unsigned arithmetic and comparisons
+- Logical and arithmetic shift operations
+- Shared addition and subtraction datapath
+- Self-checking directed, exhaustive, randomized, and boundary testbenches
+- Automated multi-width regression testing
+- Generic gate-level synthesis using Yosys
 
-- Configurable operand width (default: 32 bits)
-- 11 arithmetic, logical, shift, and comparison operations
-- Four status flags: zero, negative, carry, and signed overflow
-- Defined behavior for reserved opcodes
-- Self-checking, task-based testbenches
-- Exhaustive, randomized, and boundary verification
-- Reproducible pseudorandom stimulus
+## Architecture
 
-## Supported Operations
+![ALU architecture](docs/alu_architecture.svg)
+
+Addition and subtraction share a common arithmetic datapath through
+conditional operand inversion and carry-in selection.
+
+## Operation Encoding
 
 | Opcode | Operation | Description |
 |--------|-----------|-------------|
-| `0000` | ADD | Addition |
-| `0001` | SUB | Subtraction |
+| `0000` | ADD | A + B |
+| `0001` | SUB | A - B |
 | `0010` | AND | Bitwise AND |
 | `0011` | OR | Bitwise OR |
 | `0100` | XOR | Bitwise XOR |
@@ -33,112 +38,108 @@ reference modeling, and automated functional verification.
 | `1010` | SLTU | Unsigned less-than comparison |
 | `1011–1111` | Reserved | Zero result |
 
-Shift operations use operand B as the shift amount.
+Operand B specifies the shift amount for shift operations.
+Arithmetic results are truncated to the configured operand width.
 
 ## Status Flags
 
 | Flag | Description |
 |------|-------------|
-| Zero | Result is zero |
-| Negative | Most significant bit of the result is set |
-| Carry | Unsigned carry-out for addition; no-borrow indicator for subtraction |
+| Zero | Result equals zero |
+| Negative | Most significant result bit is set |
+| Carry | Addition carry-out or subtraction no-borrow indicator |
 | Overflow | Signed arithmetic result exceeds the representable range |
 
 Carry and overflow are cleared for non-arithmetic operations.
 
-## Verification
+## Verification Results
 
-The verification environment includes manually calculated directed tests,
-exhaustive input enumeration, and randomized stimulus evaluated against a
-behavioral reference model.
-
-| Verification method | Operand width | Tests | Errors |
-|---------------------|---------------|------:|-------:|
-| Directed | 4-bit | 21 | 0 |
-| Exhaustive | 4-bit | 4,096 | 0 |
-| Randomized and boundary | 4-bit | 16,044 | 0 |
-| Randomized and boundary | 8-bit | 16,044 | 0 |
-| Randomized and boundary | 16-bit | 16,044 | 0 |
-| Randomized and boundary | 32-bit | 16,044 | 0 |
+| Test suite | Width | Tests | Errors |
+|------------|-------|------:|-------:|
+| Directed | 4 | 21 | 0 |
+| Exhaustive | 4 | 4,096 | 0 |
+| Randomized and boundary | 4 | 16,044 | 0 |
+| Randomized and boundary | 8 | 16,044 | 0 |
+| Randomized and boundary | 16 | 16,044 | 0 |
+| Randomized and boundary | 32 | 16,044 | 0 |
 | **Total** | | **68,293** | **0** |
 
-The randomized testbench executes 1,000 tests per opcode and 44 additional
-arithmetic and shift boundary tests for each operand width.
+The exhaustive testbench covers every binary input combination of the
+4-bit ALU, including all reserved opcodes.
+
+The randomized testbench uses reproducible stimulus, independent behavioral
+reference calculations, and explicit arithmetic and shift boundary cases.
 
 ## Waveform Analysis
 
-![ALU simulation waveforms](docs/alu_waveforms.png)
+![Directed verification waveforms](docs/alu_waveforms.png)
 
-Waveforms are generated using Icarus Verilog and inspected using GTKWave.
+### Shared Arithmetic Datapath
 
-## Repository Structure
+![Shared arithmetic waveforms](docs/shared_arithmetic.png)
 
-```text
-parameterized-alu/
-├── rtl/
-│   └── alu.v
-├── tb/
-│   ├── alu_tb.v
-│   ├── alu_exhaustive_tb.v
-│   └── alu_random_tb.v
-├── docs/
-│   ├── alu.gtkw
-│   └── alu_waveforms.png
-├── .gitignore
-└── README.md
-```
+## Synthesis and Optimization
 
-Generated simulation files are stored locally in `build/` and excluded
-from version control.
+The 32-bit ALU was synthesized using Yosys before and after introducing
+a shared arithmetic datapath.
 
-## Running the Testbenches
+| Metric | Original | Optimized |
+|--------|---------:|----------:|
+| High-level addition cells | 3 | 2 |
+| Generic logic cells | 1,614 | 1,584 |
+| Multiplexer cells | 176 | 165 |
+| Sequential cells | 0 | 0 |
+
+The optimization reduced the generic logic cell count by 30 cells
+(1.86%), while preserving all verified functionality.
+
+These results describe generic synthesis rather than technology-specific
+physical area, power consumption, or timing performance.
+
+## Running the Project
 
 ### Requirements
 
 - Icarus Verilog
-- GTKWave (optional, for waveform analysis)
+- Yosys
+- GTKWave (optional)
+- Graphviz (optional)
 
-Create a `build/` directory in the repository root before running the
-following commands.
+### Run All Verification Suites
 
-### Directed Verification
-
-```cmd
-iverilog -g2005 -Wall -s alu_tb -o build/alu.vvp rtl/alu.v tb/alu_tb.v
-vvp build/alu.vvp
-```
-
-### Exhaustive Verification
+From the repository root in Windows CMD:
 
 ```cmd
-iverilog -g2005 -Wall -s alu_exhaustive_tb -o build/alu_exhaustive.vvp rtl/alu.v tb/alu_exhaustive_tb.v
-vvp build/alu_exhaustive.vvp
+scripts\run_tests.bat
 ```
 
-### Randomized and Boundary Verification
+The regression script compiles and executes all six simulations and returns
+a nonzero exit code if any verification suite fails.
+
+### Run Synthesis
+
+From a terminal configured with Yosys:
 
 ```cmd
-iverilog -g2005 -Wall -s alu_random_tb -Palu_random_tb.WIDTH=32 -o build/alu_random.vvp rtl/alu.v tb/alu_random_tb.v
-vvp build/alu_random.vvp
+if not exist build mkdir build
+yosys -l build/alu_synth.log -s scripts/synth.ys
 ```
 
-Change the `WIDTH` parameter override to test a different configuration.
-Currently verified widths are 4, 8, 16, and 32 bits.
+### Regenerate the Architecture Diagram
 
-### View Waveforms
+```cmd
+dot -Tsvg build/alu_architecture.dot -o docs/alu_architecture.svg
+```
+
+### Inspect Waveforms
 
 ```cmd
 gtkwave build/alu.vcd docs/alu.gtkw
 ```
 
-## Development Progress
+Generated simulation and synthesis artifacts are stored locally in
+`build/` and excluded from version control.
 
-- [x] Parameterized RTL implementation
-- [x] Directed self-checking verification
-- [x] Task-based verification
-- [x] Exhaustive verification
-- [x] Randomized and boundary verification
-- [x] Multi-width verification
-- [ ] C++ reference model
-- [ ] Automated regression testing
-- [ ] Synthesis and hardware analysis
+## Technologies
+
+Verilog-2005, Icarus Verilog, GTKWave, Yosys, Graphviz, Git and GitHub.

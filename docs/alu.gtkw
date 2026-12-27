@@ -1,18 +1,20 @@
 [*]
-[*] GTKWave Analyzer v3.3.128 (w)1999-2026 BSI
-[*] Sat Dec 26 23:38:07 2026
+[*] GTKWave Analyzer v4.0.0-prealpha (e40ba79) (w)1999-2022 BSI
+[*] Sun Dec 27 20:25:26 2026
 [*]
-[dumpfile] "C:\Users\mrnad\OneDrive\Documents\Hardware\projects\parameterized-alu\docs\build\alu.vcd"
+[dumpfile] "C:\Users\mrnad\OneDrive\Documents\Hardware\projects\parameterized-alu\build\alu.vcd"
+[dumpfile_mtime] "Sun Dec 27 20:07:41 2026"
+[dumpfile_size] 3540
 [savefile] "C:\Users\mrnad\OneDrive\Documents\Hardware\projects\parameterized-alu\docs\alu.gtkw"
 [timestart] 0
-[size] 1920 959
-[pos] -217 -214
-*-14.891351 14800 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[size] 1920 1080
+[pos] -27 -24
+*-14.883023 210000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
 [treeopen] alu_tb.
 [sst_width] 310
 [signals_width] 200
 [sst_expanded] 1
-[sst_vpaned_height] 279
+[sst_vpaned_height] 322
 @420
 alu_tb.WIDTH
 @200
@@ -49,6 +51,7 @@ alu_tb.op[3:0]
 -
 -OUTPUTS
 @c00022
+[color] 7
 alu_tb.result[3:0]
 @28
 (0)alu_tb.result[3:0]
@@ -61,14 +64,19 @@ alu_tb.result[3:0]
 -
 -FLAGS
 @28
+[color] 2
 alu_tb.zero
+[color] 2
 alu_tb.negative
+[color] 2
 alu_tb.carry
+[color] 2
 alu_tb.overflow
 @200
 -
 -VERIFICATION
 @420
+[color] 1
 alu_tb.errors
 [pattern_trace] 1
 [pattern_trace] 0

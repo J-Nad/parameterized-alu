@@ -1,0 +1,15 @@
+# High-level architectural analysis
+read_verilog rtl/alu.v
+hierarchy -check -top alu
+proc
+opt
+stat
+show -format dot -prefix build/alu_architecture alu
+
+# Generic gate-level synthesis
+design -reset
+read_verilog rtl/alu.v
+synth -top alu
+stat
+check -assert
+write_verilog -noattr build/alu_synth.v

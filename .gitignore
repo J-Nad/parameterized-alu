@@ -1,11 +1,17 @@
 # Generated build artifacts
 build/
+*.vvp
+*.vcd
 *.fst
+*.log
 
-
+# Generated schematic intermediates
+docs/alu_architecture.dot
+*.svg.new
 
 # Editor settings
 .vscode/
 
-# Logs
-*.log
+# Operating system files
+.DS_Store
+Thumbs.db
